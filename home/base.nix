@@ -13,6 +13,8 @@
       git
       git-lfs
       gh
+      # bw: the zshrc's bwu unlocks it for one terminal.
+      bitwarden-cli
       forgejo-cli # fj
       ghq
       fzf
