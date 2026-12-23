@@ -92,27 +92,6 @@ in
 
   systemd.tmpfiles.rules = [ "L+ /root/.gitconfig - - - - ${rootGitconfig}" ];
 
-  # The home's secrets (dotfiles-term's secrets role) decrypt with the same
-  # age identity, from ~/.sops-nix/key.txt. Copied once, never overwritten, so
-  # a key changed by hand there stays. Runs as hutao with the key handed over
-  # by LoadCredential (%d is where it lands): root writing into a user-owned
-  # directory is a symlink race, which tmpfiles refuses as an unsafe path
-  # transition (2026-12-23).
-  systemd.services.sops-home-key = {
-    wantedBy = [ "multi-user.target" ];
-    unitConfig.RequiresMountsFor = "/home/hutao";
-    serviceConfig = {
-      Type = "oneshot";
-      User = "hutao";
-      LoadCredential = "key:/var/lib/sops-nix/key.txt";
-      ExecStart = "${pkgs.writeShellScript "sops-home-key" ''
-        umask 077
-        k=/home/hutao/.sops-nix/key.txt
-        [ -e "$k" ] || install -D -m 0600 "$1" "$k"
-      ''} %d/key";
-    };
-  };
-
   # Immutable accounts; hashes from the secrets above. root gets one as the
   # emergency door.
   users.mutableUsers = false;

@@ -1,12 +1,12 @@
 # Secrets
 
-One personal age key: `~/.sops-nix/key.txt` on a workstation and
-`/var/lib/sops-nix/key.txt` on each host. The recipients are in `.sops.yaml`,
+One personal age key, root's only: `/var/lib/sops-nix/key.txt` on each host.
+The recipients are in `.sops.yaml`,
 committed on purpose because they are public keys. The encrypted values are in
 `secrets/secrets.yaml`, also committed, which is the point of sops.
 
 ```bash
-SOPS_AGE_KEY_FILE=~/.sops-nix/key.txt nix develop -c sops secrets/secrets.yaml
+sudo SOPS_AGE_KEY_FILE=/var/lib/sops-nix/key.txt nix develop -c sops secrets/secrets.yaml
 ```
 
 `secrets/secrets.example.yaml` shows the decrypted shape, with a comment per
@@ -22,11 +22,12 @@ key. Each role declares the keys it reads.
 | `tailscale_authkey` | reusable, pre-authorized, **not** ephemeral | the `network` role |
 | `syncthing_gui_password` | plaintext; syncthing-init bcrypts it | the `syncthing` role |
 | `sunshine_password` | plaintext; `sunshine --creds` hashes it | the `sunshine` role |
-| `llm.*`, `git.forgejo_push_token` | API keys, a Forgejo PAT | dotfiles-term's `secrets` role, in the home |
 
-The home decrypts its own keys with the same identity, from
-`~/.sops-nix/key.txt`; the `machine` role copies it there from
-`/var/lib/sops-nix/key.txt` once, if absent.
+The home's secrets (the LLM keys, the Forgejo push token) are not here: they
+are in dotfiles-term's `secrets.yaml`, encrypted to a key of the home's own at
+`~/.sops-nix/key.txt`. A home never holds this file's key, so nothing running
+as the user can read the system's secrets. Split 2026-12-23, after a copy of
+this key had sat in the laptop's home.
 
 **Every declared key must exist**, on every host, before anything builds.
 sops-nix checks the manifest at build time, and a missing key is a failed
