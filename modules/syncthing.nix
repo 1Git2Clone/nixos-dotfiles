@@ -6,7 +6,11 @@
 # Tailnet only: modules/tailscale.nix trusts tailscale0 and the input chain
 # has no rule for 8384 or 22000, so nothing else reaches either. Same
 # arrangement as the VPS's copy of this module.
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 let
   inherit (config.users.users.hutao) home;
   inherit (config.networking) hostName;
@@ -34,62 +38,64 @@ let
   others = lib.filterAttrs (n: _: n != hostName) peers;
 in
 {
-  # Plaintext, not a hash: syncthing-init bcrypts it at activation. owner
-  # because that unit runs as hutao.
-  sops.secrets.syncthing_gui_password.owner = "hutao";
+  config = lib.mkIf config.dotfiles.roles.syncthing {
+    # Plaintext, not a hash: syncthing-init bcrypts it at activation. owner
+    # because that unit runs as hutao.
+    sops.secrets.syncthing_gui_password.owner = "hutao";
 
-  services.syncthing = {
-    enable = true;
-    user = "hutao";
-    group = "users";
+    services.syncthing = {
+      enable = true;
+      user = "hutao";
+      group = "users";
 
-    dataDir = root;
-    # Not left to default under dataDir, which would put the device key and
-    # database inside the tree being synced.
-    configDir = "${home}/.config/syncthing";
+      dataDir = root;
+      # Not left to default under dataDir, which would put the device key and
+      # database inside the tree being synced.
+      configDir = "${home}/.config/syncthing";
 
-    overrideDevices = false;
-    overrideFolders = false;
+      overrideDevices = false;
+      overrideFolders = false;
 
-    # 0.0.0.0, restricted by the firewall and not by the bind address, so the
-    # GUI is reachable from the other machines over the tailnet.
-    guiAddress = "0.0.0.0:8384";
+      # 0.0.0.0, restricted by the firewall and not by the bind address, so the
+      # GUI is reachable from the other machines over the tailnet.
+      guiAddress = "0.0.0.0:8384";
 
-    # The tailnet authenticates a peer, not a person: without this, any node
-    # on it has unauthenticated read/write over every synced file, and
-    # syncthing says so on startup. Plaintext file -- syncthing-init bcrypts
-    # it and PATCHes /rest/config/gui.
-    settings.gui.user = "hutao";
-    guiPasswordFile = config.sops.secrets.syncthing_gui_password.path;
+      # The tailnet authenticates a peer, not a person: without this, any node
+      # on it has unauthenticated read/write over every synced file, and
+      # syncthing says so on startup. Plaintext file -- syncthing-init bcrypts
+      # it and PATCHes /rest/config/gui.
+      settings.gui.user = "hutao";
+      guiPasswordFile = config.sops.secrets.syncthing_gui_password.path;
 
-    # What "Add Folder" prefills in the GUI.
-    settings.defaults.folder.path = root;
+      # What "Add Folder" prefills in the GUI.
+      settings.defaults.folder.path = root;
 
-    settings.devices = lib.mapAttrs (name: id: {
-      inherit id;
-      # MagicDNS first: 22000 is only open on tailscale0, so a globally
-      # discovered address reaches nothing. "dynamic" stays as the fallback
-      # for when MagicDNS is not answering.
-      addresses = [
-        "tcp://${name}:22000"
-        "dynamic"
-      ];
-    }) others;
+      settings.devices = lib.mapAttrs (name: id: {
+        inherit id;
+        # MagicDNS first: 22000 is only open on tailscale0, so a globally
+        # discovered address reaches nothing. "dynamic" stays as the fallback
+        # for when MagicDNS is not answering.
+        addresses = [
+          "tcp://${name}:22000"
+          "dynamic"
+        ];
+      }) others;
 
-    # The id has to match the other machines' folder exactly, or this is a
-    # different folder that merely shares a path.
-    settings.folders.${root} = {
-      id = "hazch-yurju";
-      label = "Main (~/syncthing)";
-      devices = builtins.attrNames others;
+      # The id has to match the other machines' folder exactly, or this is a
+      # different folder that merely shares a path.
+      settings.folders.${root} = {
+        id = "hazch-yurju";
+        label = "Main (~/syncthing)";
+        devices = builtins.attrNames others;
 
-      versioning = {
-        type = "simple";
-        params.keep = "10";
+        versioning = {
+          type = "simple";
+          params.keep = "10";
+        };
       };
     };
-  };
 
-  # The module declares dataDir but never creates it.
-  systemd.tmpfiles.rules = [ "d ${root} 0700 hutao users -" ];
+    # The module declares dataDir but never creates it.
+    systemd.tmpfiles.rules = [ "d ${root} 0700 hutao users -" ];
+  };
 }

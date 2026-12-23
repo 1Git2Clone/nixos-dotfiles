@@ -1,3 +1,10 @@
 {
-  virtualisation.podman.enable = true;
+  lib,
+  config,
+  ...
+}:
+{
+  config = lib.mkIf config.dotfiles.roles.podman {
+    virtualisation.podman.enable = true;
+  };
 }

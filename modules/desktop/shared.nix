@@ -1,5 +1,5 @@
-# What the desktop role's files share: the palette, and the cursor stylix,
-# the greeter and weston each read back. The cursor packs are
+# Not a module: values sddm.nix and stylix.nix import. The palette, and the
+# cursor stylix, the greeter and weston each read back. The cursor packs are
 # dotfiles-desktop's, from its private assets input.
 {
   pkgs,

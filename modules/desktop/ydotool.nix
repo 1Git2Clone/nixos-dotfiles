@@ -1,4 +1,11 @@
 # The autoclicker scripts need ydotool's daemon.
 {
-  programs.ydotool.enable = true;
+  lib,
+  config,
+  ...
+}:
+{
+  config = lib.mkIf config.dotfiles.roles.desktop {
+    programs.ydotool.enable = true;
+  };
 }

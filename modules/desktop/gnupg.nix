@@ -1,8 +1,15 @@
 # dot-gitconfig sets commit.gpgSign; without this every commit fails.
-{ pkgs, ... }:
 {
-  programs.gnupg.agent = {
-    enable = true;
-    pinentryPackage = pkgs.pinentry-gnome3;
+  lib,
+  config,
+  pkgs,
+  ...
+}:
+{
+  config = lib.mkIf config.dotfiles.roles.desktop {
+    programs.gnupg.agent = {
+      enable = true;
+      pinentryPackage = pkgs.pinentry-gnome3;
+    };
   };
 }

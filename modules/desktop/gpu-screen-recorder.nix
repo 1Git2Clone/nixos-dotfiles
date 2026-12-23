@@ -14,5 +14,12 @@
 # it as root without a password: cap_sys_admin on the KMS server is the narrow
 # half of what passwordless pkexec would hand over.
 {
-  programs.gpu-screen-recorder.enable = true;
+  lib,
+  config,
+  ...
+}:
+{
+  config = lib.mkIf config.dotfiles.roles.desktop {
+    programs.gpu-screen-recorder.enable = true;
+  };
 }

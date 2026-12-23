@@ -4,6 +4,13 @@
 # Mounting needs no extra work: ntfs3g is in packages.nix, so udisks2 hands
 # NTFS sticks off to it.
 {
-  services.udisks2.enable = true;
-  services.gvfs.enable = true;
+  lib,
+  config,
+  ...
+}:
+{
+  config = lib.mkIf config.dotfiles.roles.desktop {
+    services.udisks2.enable = true;
+    services.gvfs.enable = true;
+  };
 }

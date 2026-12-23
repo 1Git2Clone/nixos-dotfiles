@@ -17,8 +17,10 @@ app).
 
 ## System roles
 
-One file in `modules/` per role, or a directory whose files are merged; off
-unless a host lists it. Adding a role is adding a file.
+One file in `modules/` per role (`desktop/` is a directory of them), off
+unless a host lists it. Each is an ordinary module whose settings sit under
+`lib.mkIf config.dotfiles.roles.<name>`; adding a role is the file, its
+import and its name in `modules/default.nix`.
 
 | Role | What |
 | --- | --- |

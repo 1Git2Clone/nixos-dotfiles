@@ -4,7 +4,14 @@
 # polkit's authority and the keyring's PAM hook are root's; the agent that
 # talks to them is the user's, and lives in home/apps/polkit-gnome.nix.
 {
-  security.polkit.enable = true;
-  services.gnome.gnome-keyring.enable = true;
-  services.geoclue2.enable = true;
+  lib,
+  config,
+  ...
+}:
+{
+  config = lib.mkIf config.dotfiles.roles.desktop {
+    security.polkit.enable = true;
+    services.gnome.gnome-keyring.enable = true;
+    services.geoclue2.enable = true;
+  };
 }

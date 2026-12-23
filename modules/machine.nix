@@ -35,79 +35,81 @@ let
   );
 in
 {
-  boot = {
-    loader = {
-      limine = {
-        enable = true;
-        efiSupport = true;
-        maxGenerations = 10;
+  config = lib.mkIf config.dotfiles.roles.machine {
+    boot = {
+      loader = {
+        limine = {
+          enable = true;
+          efiSupport = true;
+          maxGenerations = 10;
+        };
+        efi.canTouchEfiVariables = true;
+        timeout = 3;
       };
-      efi.canTouchEfiVariables = true;
-      timeout = 3;
+      # services.scx needs 6.12+.
+      kernelPackages = pkgs.linuxPackages_latest;
     };
-    # services.scx needs 6.12+.
-    kernelPackages = pkgs.linuxPackages_latest;
-  };
 
-  # Leave this false and nixos-hardware's updateMicrocode mkDefault conflicts
-  # with nixos-generate-config's.
-  hardware.enableRedistributableFirmware = true;
+    # Leave this false and nixos-hardware's updateMicrocode mkDefault conflicts
+    # with nixos-generate-config's.
+    hardware.enableRedistributableFirmware = true;
 
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-  };
-
-  sops = {
-    defaultSopsFile = ../secrets/secrets.yaml;
-    defaultSopsFormat = "yaml";
-    age.keyFile = "/var/lib/sops-nix/key.txt";
-    # sops-nix otherwise defaults this from services.openssh.hostKeys -- a key
-    # that is not a recipient and does not exist yet at activation.
-    age.sshKeyPaths = [ ];
-
-    secrets = {
-      # neededForUsers renders to /run/secrets-for-users, the only stage early
-      # enough for mutableUsers = false.
-      root_password.neededForUsers = true;
-      user_password.neededForUsers = true;
-      # luks_passphrase is in secrets.yaml but deliberately not declared: it
-      # would render the disk's own passphrase on every boot. Only install.sh
-      # needs it.
-    }
-    // lib.mapAttrs' (name: _: lib.nameValuePair "nix/${name}" { }) nixTokens;
-
-    # git's credential-store format, root-only: the tokens never reach the
-    # store or a world-readable file.
-    templates."git-credentials" = {
-      owner = "root";
-      mode = "0400";
-      content = lib.concatStringsSep "\n" (
-        lib.mapAttrsToList (
-          name: token: "https://${token.login}:${config.sops.placeholder."nix/${name}"}@${token.host}"
-        ) nixTokens
-      );
+    hardware.graphics = {
+      enable = true;
+      enable32Bit = true;
     };
-  };
 
-  systemd.tmpfiles.rules = [ "L+ /root/.gitconfig - - - - ${rootGitconfig}" ];
+    sops = {
+      defaultSopsFile = ../secrets/secrets.yaml;
+      defaultSopsFormat = "yaml";
+      age.keyFile = "/var/lib/sops-nix/key.txt";
+      # sops-nix otherwise defaults this from services.openssh.hostKeys -- a key
+      # that is not a recipient and does not exist yet at activation.
+      age.sshKeyPaths = [ ];
 
-  # Immutable accounts; hashes from the secrets above. root gets one as the
-  # emergency door.
-  users.mutableUsers = false;
-  users.users.hutao = {
-    isNormalUser = true;
-    description = "hutao";
-    # Not "input": it reads every keystroke on the system without root.
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-      "video"
-      "audio"
-    ];
-    hashedPasswordFile = config.sops.secrets.user_password.path;
-    shell = pkgs.zsh;
+      secrets = {
+        # neededForUsers renders to /run/secrets-for-users, the only stage early
+        # enough for mutableUsers = false.
+        root_password.neededForUsers = true;
+        user_password.neededForUsers = true;
+        # luks_passphrase is in secrets.yaml but deliberately not declared: it
+        # would render the disk's own passphrase on every boot. Only install.sh
+        # needs it.
+      }
+      // lib.mapAttrs' (name: _: lib.nameValuePair "nix/${name}" { }) nixTokens;
+
+      # git's credential-store format, root-only: the tokens never reach the
+      # store or a world-readable file.
+      templates."git-credentials" = {
+        owner = "root";
+        mode = "0400";
+        content = lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (
+            name: token: "https://${token.login}:${config.sops.placeholder."nix/${name}"}@${token.host}"
+          ) nixTokens
+        );
+      };
+    };
+
+    systemd.tmpfiles.rules = [ "L+ /root/.gitconfig - - - - ${rootGitconfig}" ];
+
+    # Immutable accounts; hashes from the secrets above. root gets one as the
+    # emergency door.
+    users.mutableUsers = false;
+    users.users.hutao = {
+      isNormalUser = true;
+      description = "hutao";
+      # Not "input": it reads every keystroke on the system without root.
+      extraGroups = [
+        "wheel"
+        "networkmanager"
+        "video"
+        "audio"
+      ];
+      hashedPasswordFile = config.sops.secrets.user_password.path;
+      shell = pkgs.zsh;
+    };
+    users.users.root.hashedPasswordFile = config.sops.secrets.root_password.path;
+    security.sudo.wheelNeedsPassword = true;
   };
-  users.users.root.hashedPasswordFile = config.sops.secrets.root_password.path;
-  security.sudo.wheelNeedsPassword = true;
 }
