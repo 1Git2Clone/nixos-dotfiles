@@ -1,5 +1,4 @@
-# The desktop layer under QEMU. Fast path for anything in modules/desktop
-# or the nvim-config module — no install, no LUKS, no sops.
+# The desktop role under QEMU: no install, no LUKS, no sops.
 #
 #   nix run .#vm     then log in as hutao / vm
 {
@@ -11,8 +10,6 @@
 {
   imports = [ (modulesPath + "/virtualisation/qemu-vm.nix") ];
 
-  networking.hostName = "hutao-vm";
-
   boot = {
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = false;
@@ -21,7 +18,7 @@
 
   hardware.graphics.enable = true;
 
-  # modules/users.nix needs sops, so the VM declares throwaway accounts.
+  # The machine role's accounts need sops, so the VM declares throwaway ones.
   users.mutableUsers = false;
   users.users.hutao = {
     isNormalUser = true;
@@ -36,7 +33,6 @@
     shell = pkgs.zsh;
   };
   users.users.root.password = "vm";
-  programs.zsh.enable = true;
 
   services.openssh.settings.PasswordAuthentication = lib.mkForce true;
 

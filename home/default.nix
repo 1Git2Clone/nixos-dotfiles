@@ -1,18 +1,24 @@
-# One user's whole home, as one file per app. ./apps is imported whole, so a
-# new app is a new file there and nothing else -- no list to keep in sync.
+# The home's packages and user services, per role: dotfiles-term and
+# dotfiles-desktop own the config of the same roles and never install
+# anything, so this is what makes them work on NixOS. One file per role,
+# plus the roles only this repo has.
 #
-# `palette` is passed down rather than re-imported per file; `dotfiles` is the
-# patched ~/.config derivation, published by apps/dotfiles.nix for the few
-# apps that read a path out of it.
-{ inputs, lib, ... }:
+# `flake` is this flake's inputs, `osConfig` the host's NixOS config.
+{ lib, ... }:
 {
   imports = [
-    inputs.caelestia-shell.homeManagerModules.default
-    inputs.nvim-config.homeModules.default
-  ]
-  ++ import ../lib/auto.nix { inherit lib; } ./apps;
+    ./base.nix
+    ./agents.nix
+    ./terminals.nix
+    ./hyprland.nix
+    ./apps.nix
+    ./browsers.nix
+    ./wallpaper-engine.nix
+  ];
 
-  _module.args.palette = import ../palette.nix { inherit lib inputs; };
-
-  home.stateVersion = "26.05";
+  options.term.roles.browsers = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = "Whether this machine gets the browsers role.";
+  };
 }

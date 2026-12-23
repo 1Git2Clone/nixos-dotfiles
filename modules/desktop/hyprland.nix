@@ -1,4 +1,7 @@
 { inputs, pkgs, ... }:
+let
+  hyprcapture = import ../../pkgs/hyprcapture.nix { inherit inputs pkgs; };
+in
 {
   # Official upstream binaries for the separately pinned compositor stack.
   nix.settings = {
@@ -15,6 +18,11 @@
   };
 
   programs.hyprlock.enable = true;
+
+  # dotfiles-desktop's capture.lua loads the plugin from here; built against
+  # this exact compositor, so it is the system's, not the home's.
+  environment.sessionVariables.HYPRCAPTURE_PLUGIN = "${hyprcapture}/lib/libhyprcapture.so";
+  environment.systemPackages = [ hyprcapture ];
 
   # No hypridle: caelestia's general.idle.timeouts owns this, and running both
   # locks the session twice.

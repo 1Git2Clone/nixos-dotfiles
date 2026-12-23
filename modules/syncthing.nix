@@ -34,6 +34,10 @@ let
   others = lib.filterAttrs (n: _: n != hostName) peers;
 in
 {
+  # Plaintext, not a hash: syncthing-init bcrypts it at activation. owner
+  # because that unit runs as hutao.
+  sops.secrets.syncthing_gui_password.owner = "hutao";
+
   services.syncthing = {
     enable = true;
     user = "hutao";
@@ -72,7 +76,7 @@ in
       ];
     }) others;
 
-    # The id has to match the VPS's existing folder exactly, or this is a
+    # The id has to match the other machines' folder exactly, or this is a
     # different folder that merely shares a path.
     settings.folders.${root} = {
       id = "hazch-yurju";

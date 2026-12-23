@@ -1,21 +1,21 @@
 {
-  description = "hutao's NixOS system configuration";
+  description = "hutao's NixOS machines: the system, and the user packages under dotfiles-desktop's home";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    # Local library flake: one MCP catalog, six native agent configurations.
-    mcp-config.url = "path:./mcp";
-    # opencode alone, from a newer unstable than the system's: bb talks to
-    # its server API, which 1.19 answered with 404s. `nix flake update
-    # nixpkgs-opencode` moves only opencode.
-    nixpkgs-opencode.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # Update the compositor and capture plugin together; nixpkgs updates must
-    # not silently change the ABI of the compositor running this plugin.
-    hyprland.url = "github:hyprwm/Hyprland/v0.57.0";
-    hyprcapture = {
-      url = "github:gfhdhytghd/HyprCapture/v0.6.0-v0.57.0";
-      inputs.hyprland.follows = "hyprland";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # The home: dotfiles-term's terminal and dotfiles-desktop's desktop, on
+    # this nixpkgs so the user packages and the system share one store.
+    # Locked to a revision: a push there needs `nix flake update dotfiles-desktop`.
+    dotfiles-desktop = {
+      url = "git+https://git.hu-tao.dev/hutao/dotfiles-desktop?ref=main";
+      inputs.dotfiles-term.inputs.nixpkgs.follows = "nixpkgs";
+      inputs.dotfiles-term.inputs.home-manager.follows = "home-manager";
     };
 
     disko = {
@@ -30,14 +30,18 @@
 
     nixos-hardware.url = "github:NixOS/nixos-hardware";
 
+    # Boot, the TTY and the greeter: what only a rebuild can recolour.
     stylix = {
       url = "github:danth/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
+    # Update the compositor and capture plugin together; nixpkgs updates must
+    # not silently change the ABI of the compositor running this plugin.
+    hyprland.url = "github:hyprwm/Hyprland/v0.57.0";
+    hyprcapture = {
+      url = "github:gfhdhytghd/HyprCapture/v0.6.0-v0.57.0";
+      inputs.hyprland.follows = "hyprland";
     };
 
     caelestia-shell = {
@@ -50,83 +54,29 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Sober is Flatpak-only by upstream's choice, and this keeps that
-    # declarative rather than a `flatpak install` nobody records.
+    # Sober is Flatpak-only by upstream's choice.
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
-    # The code-graph MCP server opencode and claude-code both call. Upstream
-    # ships a flake, so this is their package rather than a build of ours --
-    # pinned to a tag, because the config names a binary this has to provide.
+    # Not in nixpkgs. Pinned to tags: both release often, and the agents'
+    # config names their binaries.
     codebase-memory-mcp = {
       url = "github:DeusData/codebase-memory-mcp/v0.12.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Worktree + tmux window per agent. Upstream's own flake, pinned to a tag:
-    # it releases several times a day, and a moving ref would rebuild the
-    # binary on every `nix flake update`.
     workmux = {
       url = "github:raine/workmux/v0.1.283";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # The new tab and site themes that follow the caelestia scheme, and Zen's
-    # live colours (lib.wrapZen). Locked to a revision of main:
-    # `nix flake update caelestia-tab` to pick up a push. A rebuild with
-    # --override-input doesn't write the lock, so a machine rebuilt only
-    # that way leaves every other one on the old revision.
+    # caelestia-tab's native helper and Zen's live colours (lib.wrapZen).
     caelestia-tab = {
       url = "git+https://git.hu-tao.dev/hutao/caelestia-tab?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # Zen isn't in nixpkgs. Its packages are wrapFirefox builds, so they take
-    # nativeMessagingHosts the same way floorp-bin does.
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
-    };
-
-    # Local toolbox of language-agnostic CLI utilities. Forgejo is the source of
-    # truth and GitHub is a push-only mirror; both hosts are credentialed by the
-    # netrc that modules/sops.nix renders, so either URL works.
-    #
-    # Nix flake inputs do not fail over, so this is the primary and the mirror is
-    # the escape hatch -- one flag, no edit, no dirty tree:
-    #
-    #   sudo nixos-rebuild switch --flake ~/Projects/git.hu-tao.dev/hutao/nixos-dotfiles#hutao-desktop \
-    #     --override-input cli-utils git+https://github.com/1Git2Clone/cli-utils?ref=main
-    #
-    # It is a git input now, not `path:`, so it is locked to a revision: a push
-    # needs `nix flake update cli-utils` before a rebuild sees it.
-    cli-utils = {
-      url = "git+https://git.hu-tao.dev/hutao/cli-utils?ref=main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # The Neovim config and the home-manager module that installs it, with
-    # Forgejo as the source and GitHub as a mirror, failed over to like
-    # cli-utils:
-    #
-    #   --override-input nvim-config git+https://github.com/1Git2Clone/nvim-config?ref=main
-    #
-    # Locked to a revision: a push there needs `nix flake update nvim-config`.
-    nvim-config.url = "git+https://git.hu-tao.dev/hutao/nvim-config?ref=main";
-
-    # Artwork that is not ours to publish, so it lives in its own private repo:
-    # a clone of THIS repo must not carry it, and neither must any copy of it.
-    # Per-pack terms are in that repo's README.
-    #
-    # `flake = false` because it is a tree of packs rather than a flake -- one
-    # directory per theme under assets/third-party/, which is the shape
-    # pkgs/cursors.nix reads after appending that segment.
-    #
-    # Locked to a revision like cli-utils, so a push to that repo needs
-    # `nix flake update third-party-assets` before a rebuild sees it.
-    third-party-assets = {
-      url = "git+https://git.hu-tao.dev/hutao/nixos-dotfiles-third-party-assets?ref=main";
-      flake = false;
     };
   };
 
@@ -134,18 +84,70 @@
     inputs@{
       self,
       nixpkgs,
-      disko,
-      sops-nix,
-      nixos-hardware,
-      stylix,
-      home-manager,
+      dotfiles-desktop,
       deploy-rs,
-      third-party-assets,
       ...
     }:
     let
       system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
+      inherit (nixpkgs) lib;
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfree = true;
+      };
+
+      # Every machine is a list of roles: modules/ for the system, home/ and
+      # dotfiles-desktop's for the home.
+      hosts = import ./hosts;
+
+      mkSystem =
+        name: host:
+        lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./modules
+            ./hosts/${name}
+            {
+              networking.hostName = name;
+              dotfiles.roles = lib.genAttrs host.system (_: true);
+            }
+          ];
+        };
+
+      mkHome =
+        name: host:
+        dotfiles-desktop.lib.mkHome {
+          inherit pkgs;
+          roles = host.home;
+          modules = [
+            ./home
+            {
+              # The system it runs on, for the packages both must agree on
+              # (the compositor) and names they share (the cursor).
+              _module.args = {
+                flake = inputs;
+                osConfig = self.nixosConfigurations.${name}.config;
+              };
+            }
+          ]
+          ++ lib.optional (builtins.pathExists ./hosts/${name}/home.nix) ./hosts/${name}/home.nix;
+        };
+
+      homes = lib.mapAttrs mkHome hosts;
+      switches = lib.mapAttrs (name: dotfiles-desktop.lib.mkSwitch "switch-${name}") homes;
+
+      # `nix run .#switch`: this machine's home, by its hostname.
+      switch = pkgs.writeShellApplication {
+        name = "switch";
+        text = ''
+          host=$(cat /proc/sys/kernel/hostname)
+          case $host in
+          ${lib.concatMapAttrsStringSep "\n" (n: s: "  ${n}) exec ${lib.getExe s} \"$@\" ;;") switches}
+            *) echo "No home for $host in hosts/default.nix." >&2; exit 1 ;;
+          esac
+        '';
+      };
 
       # The crate's source fetch 403s on the pinned revision, and the lib
       # embeds that binary in the closure. Upstream's documented workaround:
@@ -163,129 +165,55 @@
         ];
       };
 
-      # Everything in here is exercised by `nix run .#vm`; nothing else is.
-      desktopModules = [
-        # Do NOT also import homeModules.stylix — it double-imports.
-        stylix.nixosModules.stylix
-
-        home-manager.nixosModules.home-manager
-
-        ./modules/system.nix
-        ./modules/desktop
-
-        {
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            backupFileExtension = "hm-bak";
-            extraSpecialArgs = { inherit inputs; };
-            # ./home imports every file in home/apps -- the editor toolchain
-            # is a user profile, not a system one.
-            users.hutao = import ./home;
-          };
-        }
+      lintTools = with pkgs; [
+        pre-commit
+        nixfmt
+        statix
+        deadnix
+        git
+        gitleaks
+        shellcheck
+        shfmt
+        markdownlint-cli
+        mdbook
+        mdbook-mermaid
       ];
     in
     {
-      nixosConfigurations = {
-        # The real machine.
-        hutao-laptop = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inputs; };
-          modules = desktopModules ++ [
-            disko.nixosModules.disko
-            sops-nix.nixosModules.sops
-
-            nixos-hardware.nixosModules.common-cpu-amd
-            nixos-hardware.nixosModules.common-gpu-amd
-            nixos-hardware.nixosModules.common-pc-laptop
-            nixos-hardware.nixosModules.common-pc-laptop-ssd
-
-            ./hosts/hutao-laptop
-          ];
-        };
-
-        # Ryzen 5 3600X, RX 5600 XT, 16GB, NVMe + a LUKS ext4 HDD it only mounts.
-        hutao-desktop = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inputs; };
-          modules = desktopModules ++ [
-            disko.nixosModules.disko
-            sops-nix.nixosModules.sops
-
-            nixos-hardware.nixosModules.common-cpu-amd
-            nixos-hardware.nixosModules.common-gpu-amd
-            nixos-hardware.nixosModules.common-pc-ssd
-
-            ./hosts/hutao-desktop
-          ];
-        };
-
-        # Same desktop, under QEMU, no install required.  nix run .#vm
-        hutao-vm = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inputs; };
-          modules = desktopModules ++ [ ./hosts/hutao-vm ];
-        };
-
+      nixosConfigurations = lib.mapAttrs mkSystem hosts // {
         # The installer image the rehearsal boots.  nix build .#installer-iso
-        installer = nixpkgs.lib.nixosSystem {
+        installer = lib.nixosSystem {
           inherit system;
           modules = [ ./hosts/installer ];
         };
       };
 
-      # Every cursor theme, by its directory name, so `nix build
-      # .#cursors.KAngel-Cursor` works and a new pointer needs no edit here.
-      # The packs come from third-party-assets; assets/ is scanned too, for a
-      # theme that is ours to publish.
-      #
-      # legacyPackages rather than packages, and nested rather than merged in
-      # with //, for the same reason: `//` forces both operands, so ANY lookup
-      # in packages.${system} -- `nix develop .#ci` probing it for a shell, to
-      # name the one that bit -- fetched the private assets repo just to learn
-      # the attribute names. That made a lint job that never touches a cursor
-      # need a credential to run. Under a lazy attribute nothing is fetched
-      # until someone actually asks for a theme, and legacyPackages is where a
-      # nested set belongs: `packages` must be derivations all the way down.
-      legacyPackages.${system}.cursors = pkgs.callPackage ./pkgs/cursors.nix {
-        thirdParty = third-party-assets;
-      };
+      homeConfigurations = homes;
 
       packages.${system} = {
-        mcp-configs = inputs.mcp-config.lib.mkConfigs {
-          inherit pkgs;
-          chromeDevtoolsCommand = nixpkgs.lib.getExe (pkgs.callPackage ./pkgs/chrome-devtools-mcp.nix { });
-        };
         installer-iso = self.nixosConfigurations.installer.config.system.build.isoImage;
-
         inherit (self.nixosConfigurations.hutao-vm.config.system.build) vm;
-
         # The CLI that formats the disk, pinned to the same input as the
-        # module that describes the layout. install.sh runs this rather than
-        # `github:nix-community/disko/latest`, which is a moving ref and can
-        # partition with a different version than the config was written for.
-        inherit (disko.packages.${system}) disko;
-
-        sddm-hu-tao = pkgs.callPackage ./pkgs/sddm-hu-tao.nix { };
-        horizon = pkgs.callPackage ./pkgs/horizon { };
-
+        # module that describes the layout.
+        inherit (inputs.disko.packages.${system}) disko;
         laptop = self.nixosConfigurations.hutao-laptop.config.system.build.toplevel;
         desktop = self.nixosConfigurations.hutao-desktop.config.system.build.toplevel;
-
         default = self.packages.${system}.installer-iso;
       };
 
       apps.${system} = {
+        switch = {
+          type = "app";
+          program = lib.getExe switch;
+        };
         # Boot the desktop VM.
         vm = {
           type = "app";
           program = "${self.packages.${system}.vm}/bin/run-hutao-vm-vm";
         };
-
         install-test = {
           type = "app";
-          program = "${
+          program = lib.getExe (
             pkgs.writeShellApplication {
               name = "install-test";
               # OVMF found at runtime, so this works on non-NixOS hosts.
@@ -298,96 +226,38 @@
               ];
               text = builtins.readFile ./vm/install-test.sh;
             }
-          }/bin/install-test";
-        };
-
-        # The handbook, live-reloading. mdbook-mermaid install writes the two
-        # gitignored JS files docs/book.toml references; without them the
-        # build fails naming a file nobody wrote.
-        docs = {
-          type = "app";
-          program = "${
-            pkgs.writeShellApplication {
-              name = "serve-docs";
-              runtimeInputs = with pkgs; [
-                mdbook
-                mdbook-mermaid
-              ];
-              text = ''
-                mdbook-mermaid install docs
-                exec mdbook serve docs "$@"
-              '';
-            }
-          }/bin/serve-docs";
+          );
         };
       };
 
       devShells.${system} = {
         default = pkgs.mkShell {
-          packages = with pkgs; [
-            sops
-            age
-            ssh-to-age
-            mkpasswd
-
-            nixd
-            nixfmt
-            statix
-            deadnix
-
-            qemu
-            socat
-
-            # Qualified: a bare `deploy-rs` resolves to the flake input, which
-            # shadows `with pkgs`.
-            pkgs.deploy-rs
-
-            # `pre-commit install` once per clone; CI runs the same file.
-            pre-commit
-            gitleaks
-            shellcheck
-            shfmt
-            markdownlint-cli
-
-            # The handbook in docs/; see docs/book.toml.
-            mdbook
-            mdbook-mermaid
-          ];
+          packages =
+            lintTools
+            ++ (with pkgs; [
+              sops
+              age
+              ssh-to-age
+              mkpasswd
+              nixd
+              qemu
+              socat
+              # Qualified: a bare `deploy-rs` resolves to the flake input.
+              pkgs.deploy-rs
+            ]);
         };
-
-        # What CI enters — no nixd/qemu, which a lint check does not need.
-        ci = pkgs.mkShell {
-          packages = with pkgs; [
-            pre-commit
-            nixfmt
-            statix
-            deadnix
-            git
-            gitleaks
-            shellcheck
-            shfmt
-            markdownlint-cli
-            # For the mdbook pre-commit hook and .forgejo/workflows/pages.yml.
-            mdbook
-            mdbook-mermaid
-          ];
-        };
+        # What CI enters.
+        ci = pkgs.mkShell { packages = lintTools; };
       };
 
       # Remote deploys over Tailscale SSH. sshUser = "root" on purpose: the
       # tailnet ACL is the credential, so security.sudo.wheelNeedsPassword stays
-      # true and access is revocable from the admin console rather than from the
-      # machine.
-      #
-      # magicRollback makes the target confirm itself over the tailnet after
-      # activating and roll back if it cannot — the failure mode that matters
-      # when the link you deploy over is the one you might break.
+      # true and access is revocable from the admin console rather than from
+      # the machine. magicRollback rolls back a deploy that cuts the link it
+      # was made over.
       deploy.nodes.hutao-laptop = {
-        hostname = "hutao-laptop"; # MagicDNS, so no address is pinned here
+        hostname = "hutao-laptop";
         sshUser = "root";
-        # Tailscale SSH authenticates the peer by node key over WireGuard and
-        # presents its own host key, which is not in known_hosts. accept-new
-        # rather than no, so a later change is still caught.
         sshOpts = [
           "-o"
           "StrictHostKeyChecking=accept-new"
@@ -400,7 +270,9 @@
         };
       };
 
-      checks.${system} = deployPkgs.deploy-rs.lib.deployChecks self.deploy;
+      checks.${system} = deployPkgs.deploy-rs.lib.deployChecks self.deploy // {
+        inherit switch;
+      };
 
       formatter.${system} = pkgs.nixfmt;
     };

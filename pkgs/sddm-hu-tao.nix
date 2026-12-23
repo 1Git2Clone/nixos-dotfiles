@@ -41,7 +41,7 @@ runCommandLocal name
     test -f "$dir/$conf"
 
     # The background is caelestia's wallpaper (stylix.image), fan art from
-    # the private third-party-assets input, in place of the vendored one.
+    # dotfiles-desktop's private assets input, in place of the vendored one.
     wall="${background}"
     mkdir -p "$dir/Backgrounds"
     cp "$wall" "$dir/Backgrounds/wallpaper.''${wall##*.}"

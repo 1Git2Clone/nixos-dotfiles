@@ -1,9 +1,0 @@
-[Unit]
-Description=ydotool daemon (user)
-
-[Service]
-ExecStart=/usr/bin/ydotoold
-Restart=always
-
-[Install]
-WantedBy=default.target

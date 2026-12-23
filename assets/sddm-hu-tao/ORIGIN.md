@@ -21,10 +21,9 @@ derivation and re-downloads 22 MB to change one line.
 
 Vendoring the ~90 KB actually needed makes the background ours to choose. The
 image itself is fan art, so it is not in this directory: `pkgs/sddm-hu-tao.nix`
-copies `stylix.image`, caelestia's current wallpaper from the private
-third-party-assets input, into `Backgrounds/` at build time and points
-`Themes/hu-tao.conf`'s `Background` at it. Swap it by picking another
-wallpaper in caelestia and rebuilding.
+copies `stylix.image`, a wallpaper from the private dotfiles-assets input,
+into `Backgrounds/` at build time and points `Themes/hu-tao.conf`'s
+`Background` at it. Swap it in `modules/desktop/stylix.nix`.
 
 ## What was taken
 

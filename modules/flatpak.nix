@@ -4,17 +4,13 @@
 # pinned nixpkgs.
 #
 # nix-flatpak rather than a `flatpak install` run by hand: the app list stays
-# in the repo, and an activation service reconciles it. Not in hosts/common's
-# desktop layer, because that activation reaches the network and hutao-vm is
-# what CI evaluates.
+# in the repo, and an activation service reconciles it. Its own role, because that activation reaches the
+# network and hutao-vm is what CI evaluates.
 #
 # Flatpaks reach the host's portals, which is what modules/desktop's
 # xdg.portal and the hyprland session target in autostart.lua provide. Without
 # that a Flatpak has no file picker and no screencast.
-{ inputs, ... }:
 {
-  imports = [ inputs.nix-flatpak.nixosModules.nix-flatpak ];
-
   services.flatpak = {
     enable = true;
 

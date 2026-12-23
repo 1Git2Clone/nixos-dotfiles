@@ -1,9 +1,8 @@
 {
-  lib,
   pkgs,
   palette,
   cursor,
-  inputs,
+  assets,
   ...
 }:
 {
@@ -11,24 +10,14 @@
     enable = true;
     polarity = palette.mode;
 
-    # The 16 slots read straight out of the caelestia scheme by their
-    # semantic names, so this and the shell cannot drift. See palette.nix.
+    # The 16 slots read out of dotfiles-term's palette by their semantic
+    # names. See palette.nix.
     base16Scheme = palette.base16;
 
-    # Wallpaper only; base16Scheme above is explicit, so nothing derives
-    # colours from this. It is caelestia's current one, which the theme hook
-    # records by name in current.json; the file itself has to be in the
-    # private assets input. Limine takes it through stylix's limine target,
-    # SDDM through sddm.nix.
-    image =
-      let
-        name = (lib.importJSON ../../dotfiles/caelestia/current.json).wallpaper;
-        image = inputs.third-party-assets + "/assets/third-party/Wallpapers/${name}";
-      in
-      if builtins.pathExists image then
-        image
-      else
-        throw "caelestia's wallpaper ${name} is not in third-party-assets' Wallpapers; add it there and `nix flake update third-party-assets`.";
+    # Wallpaper only: base16Scheme above is explicit, so nothing derives
+    # colours from it. Limine takes it through stylix's limine target, SDDM
+    # through sddm.nix. From dotfiles-desktop's private assets input.
+    image = "${assets}/assets/Wallpapers/Hu_Tao_1.png";
 
     fonts = {
       monospace = {
