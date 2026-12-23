@@ -33,6 +33,6 @@ in
 
     # No hypridle: caelestia's general.idle.timeouts owns this, and running both
     # locks the session twice. programs.hyprlock turns it on by default.
-    services.hypridle.enable = false;
+    services.hypridle.enable = lib.mkForce false;
   };
 }
