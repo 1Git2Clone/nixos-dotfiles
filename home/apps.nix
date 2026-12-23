@@ -35,7 +35,7 @@ in
       spicetify-cli
       mpv
       libqalculate # qalc, the launcher's calculator
-      libreoffice-fresh
+      libreoffice
       (callPackage ../pkgs/photocraft.nix { })
       google-chrome
       ente-auth
