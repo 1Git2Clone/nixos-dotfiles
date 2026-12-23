@@ -173,16 +173,18 @@
       "inputs": {
         "git-hooks": "git-hooks",
         "nixpkgs": [
+          "dotfiles-desktop",
+          "dotfiles-term",
           "nixpkgs"
         ],
-        "systems": "systems"
+        "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1793461275,
-        "narHash": "sha256-DBtRW0+62m8NZnmn5z1v3mKFsL1hWeEutr7+Xs3nmxA=",
+        "lastModified": 1797500890,
+        "narHash": "sha256-l6YcqY4NcnQAly9K/1OQsuapsZ5ySHnzzN+M8oZY4vw=",
         "ref": "main",
-        "rev": "c341a90a801d1f920c6355f4a0edb1821f2d4901",
-        "revCount": 55,
+        "rev": "757488a5676ba4a690b72f5ba357d037e71754d7",
+        "revCount": 60,
         "type": "git",
         "url": "https://git.hu-tao.dev/hutao/cli-utils"
       },
@@ -215,7 +217,7 @@
     },
     "deploy-rs": {
       "inputs": {
-        "flake-compat": "flake-compat_2",
+        "flake-compat": "flake-compat",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -255,6 +257,70 @@
         "type": "github"
       }
     },
+    "dotfiles-assets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797009406,
+        "narHash": "sha256-REH6DPQIHsBApBZfN+E6XQ1rFOBgI+Ki34LkygvXQ8Q=",
+        "ref": "main",
+        "rev": "8ffcb6fe3fa364f8ffc6326e675a913cde86b0d6",
+        "revCount": 9,
+        "type": "git",
+        "url": "https://git.hu-tao.dev/hutao/dotfiles-assets"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.hu-tao.dev/hutao/dotfiles-assets"
+      }
+    },
+    "dotfiles-desktop": {
+      "inputs": {
+        "dotfiles-assets": "dotfiles-assets",
+        "dotfiles-term": "dotfiles-term"
+      },
+      "locked": {
+        "lastModified": 1798018652,
+        "narHash": "sha256-TgA2c1fxXAgYlaWyOkTdhEuMpY59iQQ3uOjMWWZzPYI=",
+        "ref": "main",
+        "rev": "63758d725d7d144721a436f2ab90bcaaa94d61e8",
+        "revCount": 60,
+        "type": "git",
+        "url": "https://git.hu-tao.dev/hutao/dotfiles-desktop"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.hu-tao.dev/hutao/dotfiles-desktop"
+      }
+    },
+    "dotfiles-term": {
+      "inputs": {
+        "cli-utils": "cli-utils",
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nvim-config": "nvim-config",
+        "sops-nix": "sops-nix"
+      },
+      "locked": {
+        "lastModified": 1798018610,
+        "narHash": "sha256-CTGZyH8swgjblzVh+E+5nNBLmMXy3XTf0aDxIIuBk1k=",
+        "ref": "main",
+        "rev": "14d97bbfe7fe7dc730b7e3b586a46f6bace7baa0",
+        "revCount": 50,
+        "type": "git",
+        "url": "https://git.hu-tao.dev/hutao/dotfiles-term"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://git.hu-tao.dev/hutao/dotfiles-term"
+      }
+    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -274,22 +340,6 @@
     "flake-compat": {
       "flake": false,
       "locked": {
-        "lastModified": 1767039857,
-        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
-        "owner": "NixOS",
-        "repo": "flake-compat",
-        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "flake-compat",
-        "type": "github"
-      }
-    },
-    "flake-compat_2": {
-      "flake": false,
-      "locked": {
         "lastModified": 1733328505,
         "narHash": "sha256-NeCCThCEP3eCl2l/+27kNNK7QrwZB1IJCrXfrbv5oqU=",
         "owner": "edolstra",
@@ -299,6 +349,22 @@
       },
       "original": {
         "owner": "edolstra",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
+    "flake-compat_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767039857,
+        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
+        "owner": "NixOS",
+        "repo": "flake-compat",
+        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
         "repo": "flake-compat",
         "type": "github"
       }
@@ -358,8 +424,10 @@
     },
     "git-hooks": {
       "inputs": {
-        "flake-compat": "flake-compat",
+        "flake-compat": "flake-compat_2",
         "nixpkgs": [
+          "dotfiles-desktop",
+          "dotfiles-term",
           "cli-utils",
           "nixpkgs"
         ]
@@ -787,17 +855,6 @@
         "type": "github"
       }
     },
-    "mcp-config": {
-      "locked": {
-        "path": "./mcp",
-        "type": "path"
-      },
-      "original": {
-        "path": "./mcp",
-        "type": "path"
-      },
-      "parent": []
-    },
     "nix-flatpak": {
       "locked": {
         "lastModified": 1791644268,
@@ -838,22 +895,6 @@
         "owner": "NixOS",
         "repo": "nixpkgs",
         "rev": "09063bd1f2b36fd9fd793c36dfade7bd40a93dfc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs-opencode": {
-      "locked": {
-        "lastModified": 1794890597,
-        "narHash": "sha256-lME2lHoDHAaSHP3/okgiVoJ0icVEvsQH8LeU3We7tcc=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "04906337b6d53e8bb0eaf0470ae9f070a4d4eb55",
         "type": "github"
       },
       "original": {
@@ -919,11 +960,11 @@
     },
     "nvim-config": {
       "locked": {
-        "lastModified": 1791384228,
-        "narHash": "sha256-qtd0yQSLia6ueHwldQMmrHVyNvGboUaBTiBOjvd5GOY=",
+        "lastModified": 1797440119,
+        "narHash": "sha256-Fz2eoOFlHa+zg/H39p738aT/R9jSprztnzyljs/H8to=",
         "ref": "main",
-        "rev": "3e6e53a4bb3050e844028f6e578517cb34550f7e",
-        "revCount": 70,
+        "rev": "1c41fb19e114f49b50f65741ef53b895383619ef",
+        "revCount": 73,
         "type": "git",
         "url": "https://git.hu-tao.dev/hutao/nvim-config"
       },
@@ -980,27 +1021,45 @@
       "inputs": {
         "caelestia-shell": "caelestia-shell",
         "caelestia-tab": "caelestia-tab",
-        "cli-utils": "cli-utils",
         "codebase-memory-mcp": "codebase-memory-mcp",
         "deploy-rs": "deploy-rs",
         "disko": "disko",
+        "dotfiles-desktop": "dotfiles-desktop",
         "home-manager": "home-manager",
         "hyprcapture": "hyprcapture",
         "hyprland": "hyprland",
-        "mcp-config": "mcp-config",
         "nix-flatpak": "nix-flatpak",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_3",
-        "nixpkgs-opencode": "nixpkgs-opencode",
-        "nvim-config": "nvim-config",
-        "sops-nix": "sops-nix",
+        "sops-nix": "sops-nix_2",
         "stylix": "stylix",
-        "third-party-assets": "third-party-assets",
         "workmux": "workmux",
         "zen-browser": "zen-browser"
       }
     },
     "sops-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "dotfiles-desktop",
+          "dotfiles-term",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796436265,
+        "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
+        "owner": "Mic92",
+        "repo": "sops-nix",
+        "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mic92",
+        "repo": "sops-nix",
+        "type": "github"
+      }
+    },
+    "sops-nix_2": {
       "inputs": {
         "nixpkgs": [
           "nixpkgs"
@@ -1114,23 +1173,6 @@
         "type": "github"
       }
     },
-    "third-party-assets": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1790496437,
-        "narHash": "sha256-Vfh3zXZB73N5cX8Yo7h9BN4PjG4PAWo4+ZFRNglJd0E=",
-        "ref": "main",
-        "rev": "03766a33fa1d3c48ecb635b6e1df6e7d664f53fb",
-        "revCount": 7,
-        "type": "git",
-        "url": "https://git.hu-tao.dev/hutao/nixos-dotfiles-third-party-assets"
-      },
-      "original": {
-        "ref": "main",
-        "type": "git",
-        "url": "https://git.hu-tao.dev/hutao/nixos-dotfiles-third-party-assets"
-      }
-    },
     "tinted-kitty": {
       "flake": false,
       "locked": {
@@ -1197,7 +1239,7 @@
     },
     "utils": {
       "inputs": {
-        "systems": "systems_2"
+        "systems": "systems"
       },
       "locked": {
         "lastModified": 1731533236,
