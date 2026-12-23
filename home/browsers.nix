@@ -1,6 +1,6 @@
 # The browsers, built with the native messaging helpers that colour them:
 # CaelestiaFox's and caelestia-tab's. Their userChrome.css is
-# dotfiles-desktop's (term.browserProfiles, set per host in home.nix).
+# dotfiles-desktop's, linked into every profile it finds.
 {
   config,
   lib,
