@@ -2,6 +2,9 @@
 
 Instructions for agents working in this repo.
 
+Config files belong in dotfiles-term or dotfiles-desktop, never here; this
+repo installs packages and configures the system.
+
 ## Keep the docs in step
 
 At the end of every task, before calling it done, check the docs against what
@@ -11,8 +14,7 @@ you changed and update them in the same branch:
   touched (`docs/src/SUMMARY.md` lists them) and make it true again: a new
   module, option, secret, host, command or gotcha belongs somewhere in it. A
   new topic gets its own page, added to `SUMMARY.md`.
-- **`README.md`**, the short version: the repo tree, the chapter table and the
-  quick-start commands.
+- **`README.md`**, the short version: the layout and the commands.
 - **Comments that point at the docs**, like `install.sh`'s and
   `secrets/secrets.example.yaml`'s, when a section they name moves or goes.
 

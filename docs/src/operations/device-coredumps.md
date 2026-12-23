@@ -1,7 +1,7 @@
 # Kernel device crash dumps
 
-`modules/device-coredumps.nix`, imported by `modules/system.nix`, captures
-kernel device coredumps on the desktop, laptop and desktop VM. This includes
+The `base` role (`modules/base.nix`) captures kernel device coredumps on
+every host. This includes
 AMDGPU diagnostic dumps exposed through the kernel's `devcoredump` interface.
 It does not configure whole-kernel panic dumps (kdump) or application core dumps.
 

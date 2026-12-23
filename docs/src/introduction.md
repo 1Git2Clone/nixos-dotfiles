@@ -1,61 +1,39 @@
 # Introduction
 
-This is the flake behind two workstations: a laptop and a desktop running the
-same NixOS on `nixos-unstable`, with LVM-on-LUKS disks, immutable users whose
-passwords come from sops, Hyprland with the caelestia shell, and Limine.
+The NixOS half of hutao's machines. It installs things and runs the system;
+it writes no dotfiles. The config is two other repos, both distro-agnostic:
 
-The user layer lives here too. `dotfiles/` is symlinked into `$HOME` by
-home-manager, so there is no stow: a config change and the system change it
-needs are one commit. The neovim config is the exception, a flake input from
-[nvim-config](https://git.hu-tao.dev/hutao/nvim-config) so it can be used
-without this repo.
+| Repo | Holds |
+| --- | --- |
+| [dotfiles-term](https://git.hu-tao.dev/hutao/dotfiles-term) | the shell, tmux, neovim, the agents' config; servers too |
+| [dotfiles-desktop](https://git.hu-tao.dev/hutao/dotfiles-desktop) | Hyprland, caelestia, the apps' config and themes, on top of dotfiles-term |
+| this one | NixOS: boot, services, the greeter, and every package either of them needs |
+
+So there are two switches, and the everyday one needs no root:
+
+```bash
+nix run .#switch                                    # the home: config, user packages, user services
+nixos-rebuild switch --sudo --flake .#hutao-laptop  # the system
+```
+
+The home is dotfiles-desktop's, built with `lib.mkHome` and this repo's
+`home/` added: the packages its roles call, on this flake's nixpkgs. See
+[Switching](operations/switching.md).
 
 ## The machines
 
-| Machine         | What it is                                               |
-| --------------- | -------------------------------------------------------- |
-| `hutao-desktop` | Ryzen 5 3600X, RX 5600 XT; the main workstation          |
-| `hutao-laptop`  | Ryzen 3 7320U; the same desktop, and a third monitor     |
-| `vps`           | its own repo; on the tailnet, and publishes this book    |
-| `hutao-vm`      | not a machine: the desktop layer under QEMU, for testing |
+| Machine | What it is |
+| --- | --- |
+| `hutao-laptop` | IdeaPad 1, Ryzen 3 7320U; NixOS today |
+| `hutao-desktop` | Ryzen 5 3600X, RX 5600 XT; on CachyOS with dotfiles-desktop, kept here for a reinstall |
+| `hutao-vm` | not a machine: the desktop role under QEMU, for testing |
 
-How they talk to each other, all over the tailnet:
-
-| From                          | To          | What                                                              |
-| ----------------------------- | ----------- | ----------------------------------------------------------------- |
-| laptop                        | desktop     | Moonlight: the desktop streams its third monitor to the laptop    |
-| desktop                       | laptop      | deploy-rs over Tailscale SSH                                      |
-| desktop                       | vps         | deploy-rs over the VPS's own sshd on port 2222, from the vps repo |
-| desktop, laptop, vps, a phone | one another | Syncthing, sharing `~/syncthing`                                  |
-
-Both deploys run from the desktop because that is where you usually sit. deploy-rs builds locally and activates remotely, so any machine on the
-tailnet with Nix can drive them. The desktop itself has no deploy node: it is
-rebuilt in place. See [Rebuilding and deploying](operations/deploying.md).
-
-`hutao-vm` boots the same desktop layer without an install, for testing
-anything above the disk. See [Hosts and layers](architecture/hosts.md).
-
-## Where to start
-
-| If you want to                        | Read                                                           |
-| ------------------------------------- | -------------------------------------------------------------- |
-| know what every host gets, and why    | [Hosts and layers](architecture/hosts.md)                      |
-| change a dotfile                      | [The user layer](architecture/user-layer.md)                   |
-| change a colour                       | [Colours](architecture/colours.md)                             |
-| add or rotate a secret                | [Secrets](architecture/secrets.md)                             |
-| use the laptop as a screen            | [The laptop as a third monitor](architecture/third-monitor.md) |
-| ship a change                         | [Rebuilding and deploying](operations/deploying.md)            |
-| install a machine from nothing        | [Installing a machine](operations/installing.md)               |
-| try a desktop change without a reboot | [The VM and the install rehearsal](operations/vm.md)           |
-| know why a thing is the way it is     | the comment at the top of the module that does it              |
-
-That last row is the real index. This book says where things are and how they
-fit; the reasoning lives next to the code it constrains, where it cannot rot
-separately from it.
+Each is a list of roles in `hosts/default.nix`; see
+[Roles and hosts](architecture/roles.md).
 
 ## Conventions
 
-- **A gotcha has a date** when it was learned the hard way, so a live
-  constraint can be told from a superstition.
-- **Diagrams are mermaid.** They render here, in the Forgejo web UI, and in a
-  pull request that changes one.
+- **The reasoning lives in the code.** The comment at the top of a module
+  says why it is the way it is; this book says where things are.
+- **A gotcha has a date** when it was learned the hard way.
+- **Diagrams are mermaid.**

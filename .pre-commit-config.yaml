@@ -18,17 +18,13 @@ repos:
       - id: check-merge-conflict
       - id: check-yaml
         # Nothing here acts on sops output. The *.example.yaml files are
-        # plaintext, so they stay checked. The G502 profile uses Solaar's own
-        # YAML tags, which only Solaar can construct.
-        exclude: ^(secrets/(?!.*\.example\.yaml$).*|assets/g502-profile)\.yaml$
+        # plaintext, so they stay checked.
+        exclude: ^secrets/(?!.*\.example\.yaml$).*\.yaml$
       # The default ceiling. Images are what used to need more, and art that
       # is not ours now lives in the private third-party-assets repo.
       - id: check-added-large-files
       - id: check-executables-have-shebangs
       - id: check-shebang-scripts-are-executable
-        # dot-profile.d/*.sh carry a shebang for the editor but are sourced,
-        # never executed, so chmod +x would be the wrong fix.
-        exclude: ^dotfiles/
 
   - repo: local
     hooks:
@@ -55,7 +51,6 @@ repos:
         files: \.nix$
 
       - id: shellcheck
-        exclude: ^dotfiles/
         name: shellcheck
         description: install.sh and the VM harness are the only way this repo
           touches a disk; they get linted like production code.
@@ -63,16 +58,13 @@ repos:
         language: system
         files: \.sh$
 
-      # The opencode skills' scripts are vendored and keep upstream's layout.
       - id: shfmt
-        exclude: ^dotfiles/dot-config/opencode/skills/
         name: shfmt
         entry: nix develop .#ci -c shfmt --diff
         language: system
-        files: (\.sh|/dot-(bashrc|zshrc|profile))$
+        files: \.sh$
 
       - id: markdownlint
-        exclude: ^dotfiles/
         name: markdownlint
         entry: nix develop .#ci -c markdownlint
         language: system
@@ -100,8 +92,3 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-
-# dotfiles/ is unlinted by markdownlint and shellcheck: its own configs for
-# them stayed behind in the repo it came from. Either bring those back scoped
-# to dotfiles/, or fold the tree in and take the fixes. shfmt took its
-# reformat on 2026-10-05.

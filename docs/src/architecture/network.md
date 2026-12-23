@@ -18,7 +18,7 @@ flowchart TB
 
 ## The firewall
 
-`modules/firewall.nix` is the NixOS firewall module on nftables, not a
+`modules/network.nix` is the NixOS firewall module on nftables, not a
 hand-written ruleset. (The vps repo writes its own because docker leaves it no
 choice; doing that here would silently void `trustedInterfaces`,
 `checkReversePath` and every module's `openFirewall`.)
@@ -36,7 +36,7 @@ choice; doing that here would silently void `trustedInterfaces`,
 
 ## Tailscale
 
-`modules/tailscale.nix`, imported by `hosts/common`, so the real machines join
+`modules/network.nix`, the `network` role, so the real machines join
 and `hutao-vm` does not.
 
 - It joins on first boot from `tailscale_authkey`, with `--ssh`. A used-up or

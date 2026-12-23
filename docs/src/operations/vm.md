@@ -2,17 +2,17 @@
 
 Two ways to test without touching a real machine, for two different layers.
 
-| You changed                                                                 | Use                  |
-| --------------------------------------------------------------------------- | -------------------- |
-| anything in `modules/desktop/`, `home/`, or the dotfiles                    | `nix run .#vm`       |
-| `install.sh`, `modules/disk-layout.nix`, `modules/sops.nix`, the bootloader | `vm/install-test.sh` |
+| You changed | Use |
+| --- | --- |
+| the `desktop` role | `nix run .#vm` |
+| `install.sh`, `hosts/disk-layout.nix`, the `machine` role, the bootloader | `vm/install-test.sh` |
 
 ## `nix run .#vm`
 
-Builds `hosts/hutao-vm`: the real desktop layer and `home/`, under QEMU, with no
-install. Log in as `hutao` / `vm`; sshd is forwarded to port 2223.
+Builds `hosts/hutao-vm`: the `base` and `desktop` roles under QEMU, with no
+install; `nix run .#switch` inside it places the home. Log in as `hutao` / `vm`; sshd is forwarded to port 2223.
 
-It does not import `hosts/common`, so there is no LUKS, no sops, no Tailscale
+It has no `machine` or `network` role, so there is no LUKS, no sops, no Tailscale
 and no Syncthing. Throwaway accounts stand in for the sops-backed ones. It stops
 at the greeter on purpose, since that is usually what you booted it to see.
 

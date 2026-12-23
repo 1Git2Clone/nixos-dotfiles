@@ -17,7 +17,7 @@ neither lives in a module.
 
 ## Every declared secret is required
 
-A key declared in `modules/sops.nix` but missing from `secrets/secrets.yaml`
+A key declared in a role but missing from `secrets/secrets.yaml`
 fails the build, on every host, so adding a declaration means adding the value
 in the same change. `install.sh` checks the full list before touching a disk;
 see [Secrets](../architecture/secrets.md).
@@ -45,27 +45,10 @@ lost on it. `hyprctl output remove LAPTOP` clears it. See
 
 The cursor packs (including Hutao-Cursor, EbiEbiBeam's artwork: free but not
 redistributable), the Hutao-Folders icons, the wallpapers and the greeter
-background live in the private `third-party-assets` repo, not here, and were
-filtered out of this repo's history when they moved. That is why CI evaluates
-only the installer, and why the real machines need a Forgejo token to build.
-Keep it that way: this repo is public, so new art goes in that repo and is
-read from the input.
-
-## A credential section starts with an empty helper
-
-`dot-gitconfig`'s `[credential]` sets `helper = cache --timeout=3600` for every
-host, and git asks every helper in the list, that one first. A host section
-that adds its own helper (a sops store file for `git.hu-tao.dev`, `gh` for
-GitHub) has to start with an empty `helper =` to drop the cache, or the cache
-hands back an expired token: the first push fails, git erases it, and only the
-retry reaches the real helper. Learned 2026-09-30, from Forgejo pushes that
-always failed once.
-
-That was not the whole story for Forgejo. With GCM as the helper, the first
-push of every hour still failed once and the retry went through; which token
-went stale was never pinned down. `git.hu-tao.dev` now reads a PAT that does
-not expire from the `git-credentials-hutao` sops template, with no cache and
-no GCM in the path. Learned 2026-10-29.
+background live in the private `dotfiles-assets` repo, read through
+dotfiles-desktop, and were filtered out of this repo's history when they moved.
+That is why CI evaluates only the installer, and why the real machines need a
+Forgejo token to build. New art goes in that repo.
 
 ## `hyprctl dispatch` takes Lua
 

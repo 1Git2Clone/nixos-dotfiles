@@ -83,9 +83,8 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       # Evaluation only, deliberately not a build -- and only the installer.
-      # The two real machines pull their cursor theme from the private
-      # third-party-assets repo, so evaluating them here would mean handing a
-      # runner a credential for that instance. They are rebuilt several times a
+      # The real machines read private art through dotfiles-desktop, so
+      # evaluating them here would mean handing a runner a token for it. They are rebuilt several times a
       # day on the machines themselves, and a rebuild that boots is a stronger
       # check than an eval that does not; a generation to roll back to is right
       # there if one does not. The installer imports nothing private.

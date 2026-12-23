@@ -63,7 +63,7 @@ partitions is the same version as the module describing the layout.
 
 ## The disk layout
 
-`modules/disk-layout.nix`, LVM-on-LUKS so one passphrase unlocks everything:
+`hosts/disk-layout.nix`, LVM-on-LUKS so one passphrase unlocks everything:
 
 ```text
 p1  ESP 2G, unencrypted       -> /boot
@@ -106,23 +106,24 @@ Four files, then the same `install.sh`.
    cp hosts/hutao-desktop/disk.nix hosts/<name>/
    ```
 
-3. `hosts/<name>/monitors.lua`. `hyprland.lua` requires it, so an empty file is
-   the minimum. Get real names from `hyprctl monitors all` and copy
-   `hosts/hutao-desktop/monitors.lua` for the shape.
-4. `hosts/<name>/default.nix`:
+3. `hosts/<name>/default.nix`, with the `nixos-hardware` profiles for its CPU
+   and GPU:
 
    ```nix
-   _: {
-     imports = [
-       ../common
-       (import ../../modules/disk-layout.nix (import ./disk.nix))
+   { inputs, ... }:
+   {
+     imports = with inputs.nixos-hardware.nixosModules; [
+       common-cpu-amd
+       (import ../disk-layout.nix (import ./disk.nix))
        ./hardware-configuration.nix
      ];
-     networking.hostName = "<name>";
      system.stateVersion = "26.05"; # never change after install
    }
    ```
 
-Then add it to `flake.nix` beside `hutao-desktop`, swapping the
-`nixos-hardware` profiles for the CPU and GPU you have, and add its Syncthing
-device ID to `modules/syncthing.nix` after first boot.
+4. Its roles, in `hosts/default.nix`.
+
+After first boot, `nix run .#switch` places the home, and
+`~/.config/hypr/modules/monitors.lua` is seeded from dotfiles-desktop's
+example: edit it with names from `hyprctl monitors all`. Add the machine's
+Syncthing device ID to `modules/syncthing.nix`.

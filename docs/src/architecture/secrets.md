@@ -10,21 +10,23 @@ SOPS_AGE_KEY_FILE=~/.sops-nix/key.txt nix develop -c sops secrets/secrets.yaml
 ```
 
 `secrets/secrets.example.yaml` shows the decrypted shape, with a comment per
-key. `modules/sops.nix` declares every key and is the one place to add one.
+key. Each role declares the keys it reads.
 
 ## The keys
 
-| Key                                     | What                                                      | Consumer                                   |
-| --------------------------------------- | --------------------------------------------------------- | ------------------------------------------ |
-| `root_password`                         | crypt(3) hash, `mkpasswd -m yescrypt`                     | `modules/users.nix`                        |
-| `user_password`                         | crypt(3) hash, `mkpasswd -m yescrypt`                     | `modules/users.nix`                        |
-| `luks_passphrase`                       | the passphrase itself, in the clear                       | `install.sh` only, never declared          |
-| `tailscale_authkey`                     | reusable, pre-authorized, **not** ephemeral               | `modules/tailscale.nix`                    |
-| `syncthing_gui_password`                | plaintext; syncthing-init bcrypts it                      | `modules/syncthing.nix`                    |
-| `sunshine_password`                     | plaintext; `sunshine --creds` hashes it                   | `hosts/hutao-desktop`                      |
-| `llm.*` (see `llmKeys`)                 | provider API keys (openrouter, opencode, vercel, minimax) | rendered into one `llm.env`                |
-| `nix.forgejo_token`, `nix.github_token` | read tokens for private flake inputs                      | rendered into root's git credential store  |
-| `git.forgejo_push_token`                | a Forgejo PAT with write:repository (fj's will do)        | rendered into hutao's git credential store |
+| Key | What | Consumer |
+| --- | --- | --- |
+| `root_password`, `user_password` | crypt(3) hash, `mkpasswd -m yescrypt` | the `machine` role |
+| `luks_passphrase` | the passphrase itself, in the clear | `install.sh` only, never declared |
+| `nix.forgejo_token`, `nix.github_token` | read tokens for private flake inputs | root's git token store (`machine`) |
+| `tailscale_authkey` | reusable, pre-authorized, **not** ephemeral | the `network` role |
+| `syncthing_gui_password` | plaintext; syncthing-init bcrypts it | the `syncthing` role |
+| `sunshine_password` | plaintext; `sunshine --creds` hashes it | the `sunshine` role |
+| `llm.*`, `git.forgejo_push_token` | API keys, a Forgejo PAT | dotfiles-term's `secrets` role, in the home |
+
+The home decrypts its own keys with the same identity, from
+`~/.sops-nix/key.txt`; the `machine` role copies it there from
+`/var/lib/sops-nix/key.txt` once, if absent.
 
 **Every declared key must exist**, on every host, before anything builds.
 sops-nix checks the manifest at build time, and a missing key is a failed
@@ -47,7 +49,7 @@ inside `nixos-install` on a wiped disk.
 - **`luks_passphrase`** is the only plaintext credential that must never reach
   `/run/secrets`: `cryptsetup` needs the passphrase, not a hash of it.
   `install.sh` decrypts it, runs `luksFormat` and shreds its copy, and
-  `modules/sops.nix` deliberately does not declare it. You still type it at
+  nothing declares it. You still type it at
   every boot; nothing on the machine can open its own disk.
 - **The password hashes** must be crypt(3) hashes. A `sha512sum` digest is not
   one, and with `users.mutableUsers = false` a host that cannot use its hashes
@@ -55,15 +57,10 @@ inside `nixos-install` on a wiped disk.
 
 ## Templates
 
-`modules/sops.nix` also renders four files out of those keys, because the
-consumers want a file of a particular shape rather than a bare value:
-
-| Template                | Shape                                     | Why                                                        |
-| ----------------------- | ----------------------------------------- | ---------------------------------------------------------- |
-| `llm.env`               | `VAR=value` lines                         | `dot-profile.d/environment.sh` sources it into every shell |
-| `git-credentials`       | git's credential-store format, root-only  | `sudo nixos-rebuild` fetches private inputs as root        |
-| `git-credentials-hutao` | git's credential-store format, hutao-only | hutao pushes to `git.hu-tao.dev` through it                |
-| `sunshine-netrc`        | a curl netrc                              | the desktop's disconnect watcher, without argv exposure    |
+| Template | Shape | Why |
+| --- | --- | --- |
+| `git-credentials` | git's store format, root-only | `nixos-rebuild --sudo` fetches private inputs as root |
+| `sunshine-netrc` | a curl netrc | the desktop's disconnect watcher, without argv exposure |
 
 ## Keys and recipients
 
