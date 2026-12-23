@@ -280,11 +280,11 @@
         "dotfiles-term": "dotfiles-term"
       },
       "locked": {
-        "lastModified": 1798020069,
-        "narHash": "sha256-fec0GXOKOvidknzYd8ZGPSaPp7v3ZkKESqw2xSIH4zA=",
+        "lastModified": 1798020975,
+        "narHash": "sha256-rY7BrKL1PICdNH6mEPAIUZm9NtDLJzbsUFZNNMInQ48=",
         "ref": "main",
-        "rev": "38d1c325c0f64c8616afac14cd542ab39b786ddb",
-        "revCount": 61,
+        "rev": "40f0a09851079045080e48f2e95133544343f0d2",
+        "revCount": 62,
         "type": "git",
         "url": "https://git.hu-tao.dev/hutao/dotfiles-desktop"
       },
