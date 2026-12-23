@@ -41,9 +41,8 @@ never used; the desktop recolours itself live.
 
 ## Home roles
 
-dotfiles-term's (`base`, `identity`, `agents`, `secrets`, `kitty`,
-`ghostty`) and dotfiles-desktop's (`hyprland`, `apps`, `peripherals`,
-`assets`) write config and install nothing. `home/` installs, per role, what
+The home's roles are dotfiles-term's and dotfiles-desktop's; their docs say
+what each writes. They install nothing, so `home/` installs, per role, what
 that config calls:
 
 | File | Role | Installs |
