@@ -57,3 +57,11 @@ the old syntax is a Lua parse error and nothing happens: `hyprctl dispatch exit
 0` fails with `')' expected near '0'`. Write the dispatcher as Lua instead,
 `hyprctl dispatch 'hl.dsp.exit()'`, as Hyprland's own `example/hyprland.lua`
 does. Learned 2026-10-31, when caelestia's and wlogout's logout did nothing.
+
+## Scripts need `#!/usr/bin/env`
+
+NixOS has `/bin/sh` and `/usr/bin/env`, nothing else in `/bin`. cli-utils'
+`lib.scriptFiles` reach `~/.local/bin` as plain files, unpatched, so a
+`#!/bin/bash` there fails with "bad interpreter"; tmux's `run-shell` reports it
+as `returned 126`. That took tmux's colours down until 2026-12-26. cli-utils'
+`shebangs` check now fails its build on any other interpreter path.
