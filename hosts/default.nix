@@ -30,6 +30,7 @@ in
       "gaming"
       "flatpak"
       "peripherals"
+      "mail"
     ];
     home = desktop ++ [ "peripherals" ];
   };
