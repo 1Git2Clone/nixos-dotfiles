@@ -29,6 +29,10 @@ in
       # the pointer and reads [shell] cursor-theme, ignoring XCURSOR_THEME — and
       # the generated ini has no [shell] section, so it draws no cursor at all.
       settings.Theme.CursorTheme = cursor.name;
+      # Over its own window the Qt greeter draws the pointer itself, and finds
+      # the theme through XCURSOR_PATH -- the weston variable below does not
+      # reach it, and the built-in default (/usr/share/icons) does not exist.
+      settings.General.GreeterEnvironment = "XCURSOR_PATH=/run/current-system/sw/share/icons";
 
       wayland.compositorCommand =
         let
