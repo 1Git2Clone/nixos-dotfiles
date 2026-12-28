@@ -40,16 +40,11 @@ runCommandLocal name
     conf=$(sed -n 's/^ConfigFile=//p' "$dir/metadata.desktop")
     test -f "$dir/$conf"
 
-    # The background is caelestia's wallpaper (stylix.image), fan art from
-    # dotfiles-desktop's private assets input, in place of the vendored one.
-    wall="${background}"
-    mkdir -p "$dir/Backgrounds"
-    cp "$wall" "$dir/Backgrounds/wallpaper.''${wall##*.}"
+    # The background is read at greeter start from ${background}, which
+    # sddm.nix keeps in step with caelestia's current wallpaper -- a file in
+    # the store could only ever be the one picked at build time.
     substituteInPlace "$dir/$conf" \
-      --replace-fail 'Background="Backgrounds/hu-tao.png"' \
-        "Background=\"Backgrounds/wallpaper.''${wall##*.}\""
-    bg=$(sed -n 's/^Background="\(.*\)"$/\1/p' "$dir/$conf")
-    test -f "$dir/$bg"
+      --replace-fail 'Background="Backgrounds/hu-tao.png"' 'Background="${background}"'
 
     # The Colors block was retuned to the scheme by hand in 47c7f5e; these
     # are the same eight values read off it instead, so the greeter follows a

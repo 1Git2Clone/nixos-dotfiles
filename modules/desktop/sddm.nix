@@ -8,9 +8,12 @@
 }:
 let
   inherit (import ./shared.nix { inherit pkgs lib inputs; }) palette cursor;
+  # caelestia's pick, copied where the greeter (running as sddm, with no
+  # access to the user's home) can read it.
+  background = "/var/lib/sddm/wallpaper";
+  caelestia = "${config.users.users.hutao.home}/.local/state/caelestia/wallpaper";
   sddm-hu-tao = pkgs.callPackage ../../pkgs/sddm-hu-tao.nix {
-    inherit palette;
-    background = config.stylix.image;
+    inherit palette background;
   };
 in
 {
@@ -43,7 +46,9 @@ in
             enable-tap=true
           '';
         in
-        "${pkgs.weston}/bin/weston --shell=kiosk -c ${westonIni}";
+        # weston finds cursor themes through XCURSOR_PATH, whose built-in
+        # default (/usr/share/icons) does not exist here.
+        "${pkgs.coreutils}/bin/env XCURSOR_PATH=/run/current-system/sw/share/icons ${pkgs.weston}/bin/weston --shell=kiosk -c ${westonIni}";
 
       # Main.qml's Qt imports; systemPackages does not reach the greeter.
       extraPackages = with pkgs.kdePackages; [
@@ -51,6 +56,31 @@ in
         qtmultimedia
         qtvirtualkeyboard
       ];
+    };
+
+    # caelestia rewrites path.txt on every wallpaper change; the copy runs then,
+    # and once before the greeter at boot.
+    systemd.paths.sddm-wallpaper = {
+      wantedBy = [ "multi-user.target" ];
+      pathConfig.PathChanged = "${caelestia}/path.txt";
+    };
+    systemd.services.sddm-wallpaper = {
+      wantedBy = [ "display-manager.service" ];
+      before = [ "display-manager.service" ];
+      unitConfig.RequiresMountsFor = caelestia;
+      serviceConfig = {
+        Type = "oneshot";
+        RuntimeDirectory = "sddm-wallpaper";
+        RuntimeDirectoryMode = "0700";
+      };
+      # Read as the user, so path.txt cannot point root at a file the user
+      # could not read themselves.
+      script = ''
+        as_user="${pkgs.util-linux}/bin/runuser -u hutao --"
+        wall=$($as_user cat ${caelestia}/path.txt) || exit 0
+        $as_user cat -- "$wall" > /run/sddm-wallpaper/wallpaper || exit 0
+        install -T -o sddm -g sddm -m 0600 /run/sddm-wallpaper/wallpaper ${background}
+      '';
     };
 
     # The greeter runs as `sddm`, so none of the per-user profile paths are set
