@@ -164,6 +164,14 @@ in
       };
     };
 
+    # The offline NixOS manual, info pages and /share/doc go unread here;
+    # man pages stay. Speech is graphical-desktop's default, for a screen
+    # reader nobody runs.
+    documentation.nixos.enable = false;
+    documentation.info.enable = false;
+    documentation.doc.enable = false;
+    services.speechd.enable = false;
+
     # The login shell; without this zsh is not in /etc/shells.
     programs.zsh.enable = true;
 
