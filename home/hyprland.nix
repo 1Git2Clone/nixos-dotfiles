@@ -67,6 +67,7 @@ in
       hyprpicker
       wl-clipboard
       cliphist
+      wl-clip-persist # autostart.lua: keeps a copy after its app closes
       libnotify
       tesseract # screenshot-ocr
       playerctl
