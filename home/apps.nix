@@ -48,7 +48,7 @@ in
         version = "29.4.0.7";
         src = fetchurl {
           url = "https://download.cdn.viber.com/cdn/desktop/Linux/viber.deb";
-          hash = "sha256-NLPBj11EGpgTBmgR0DfpceEgfUOcJGdmq9KOGFp+zTc=";
+          hash = "sha256-dAJMfxvsum8Ng4ZB65QomzzcToQLTLWDpvTsXpWCW8s=";
         };
       })
     ];
