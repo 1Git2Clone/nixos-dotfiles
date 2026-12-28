@@ -35,6 +35,7 @@ in
     home = desktop ++ [
       "peripherals"
       "wallpaper-engine"
+      "flatpak"
     ];
   };
 
@@ -54,7 +55,10 @@ in
       "podman"
       "mail"
     ];
-    home = desktop ++ [ "peripherals" ];
+    home = desktop ++ [
+      "peripherals"
+      "flatpak"
+    ];
   };
 
   # The desktop under QEMU, no install.  nix run .#vm

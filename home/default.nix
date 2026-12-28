@@ -14,6 +14,7 @@
     ./apps.nix
     ./browsers.nix
     ./wallpaper-engine.nix
+    ./flatpak.nix
   ];
 
   options.term.roles.browsers = lib.mkOption {

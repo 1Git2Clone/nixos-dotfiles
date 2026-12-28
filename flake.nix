@@ -122,6 +122,7 @@
           roles = host.home;
           modules = [
             ./home
+            inputs.nix-flatpak.homeManagerModules.nix-flatpak
             {
               # The system it runs on, for the packages both must agree on
               # (the compositor) and names they share (the cursor).
