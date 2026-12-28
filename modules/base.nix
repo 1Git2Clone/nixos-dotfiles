@@ -69,6 +69,9 @@ in
       };
     };
 
+    # The first-sudo lecture is for new admins, not this one.
+    security.sudo.extraConfig = "Defaults lecture = never";
+
     time.timeZone = "Europe/Sofia";
     i18n.defaultLocale = "en_US.UTF-8";
     # Monday-first weeks (caelestia's calendar follows Qt's locale), A4, metric.
