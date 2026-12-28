@@ -21,4 +21,10 @@
     default = false;
     description = "Whether this machine gets the browsers role.";
   };
+
+  options.term.roles.wallpaper-engine = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = "Whether this machine gets the wallpaper-engine role.";
+  };
 }

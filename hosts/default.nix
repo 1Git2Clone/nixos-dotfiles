@@ -32,7 +32,10 @@ in
       "peripherals"
       "mail"
     ];
-    home = desktop ++ [ "peripherals" ];
+    home = desktop ++ [
+      "peripherals"
+      "wallpaper-engine"
+    ];
   };
 
   # Ryzen 5 3600X, RX 5600 XT.

@@ -81,7 +81,7 @@ let
   };
 in
 {
-  config = lib.mkIf config.term.roles.apps {
+  config = lib.mkIf config.term.roles.wallpaper-engine {
     home.packages = [ gui ];
 
     # Animations off for any other reason pauses the wallpapers too; caelestia
