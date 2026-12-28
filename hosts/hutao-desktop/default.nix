@@ -1,48 +1,30 @@
-# Ryzen 5 3600X, RX 5600 XT (Navi 10), 16GB, 512GB NVMe + 2TB LUKS ext4 HDD.
+# Ryzen 5 3600X, RX 5600 XT (Navi 10), 16GB, 512GB NVMe + 960GB SATA SSD (Windows).
 # This machine only: its features are its roles in hosts/default.nix.
-let
-  disk = import ./disk.nix;
-in
-{ inputs, ... }:
+{ inputs, lib, ... }:
 {
   imports = with inputs.nixos-hardware.nixosModules; [
     common-cpu-amd
     common-gpu-amd
     common-pc-ssd
-    (import ../disk-layout.nix disk)
     ./hardware-configuration.nix
+    ./filesystems.nix
   ];
 
   # Not in the initrd: early KMS resets the console mid-passphrase-prompt
   # without redrawing it, and the unlock dies into emergency mode. Stage 2
   # loads it after the unlock instead, as on hutao-laptop.
   hardware.amdgpu.initrd.enable = false;
-  boot.kernelModules = [ "amdgpu" ];
 
-  # Left for removable NTFS media; the HDD itself is ext4 now.
+  # Kernel errors (usbhid probing the keyboard's extra interfaces) otherwise
+  # print over the passphrase prompt.
+  boot.kernelParams = [ "quiet" ];
+  boot.consoleLogLevel = 3;  boot.kernelModules = [ "amdgpu" ];
+
   boot.supportedFilesystems.ntfs = true;
 
-  # Formatted by hand, once -- deliberately not in modules/disk-layout.nix, so
-  # a reinstall touches the NVMe alone and cannot wipe this. Only the unlock
-  # and the mount are declared.
-  #
-  # In the initrd rather than stage 2 because boot.initrd.systemd is on:
-  # systemd-cryptsetup retries the password it already cached for cryptroot,
-  # so one prompt opens both. The cost is that a missing disk waits out a
-  # 90s timeout before boot carries on.
-  boot.initrd.luks.devices.crypthdd = {
-    device = "${disk.hddDevice}-part1";
-    allowDiscards = false;
-    crypttabExtraOpts = [ "x-initrd.attach" ];
-  };
-
-  fileSystems.${disk.hddMount} = {
-    device = "/dev/mapper/crypthdd";
-    fsType = "ext4";
-    # nofail, so a disk that is missing or will not open costs a failed mount
-    # unit rather than a boot.
-    options = [ "nofail" ];
-  };
+  # The syncthing folder lives on the Windows disk on this machine.
+  services.syncthing.settings.folders."/home/hutao/syncthing".path =
+    lib.mkForce "/mnt/windows/Users/user/syncthing";
 
   services = {
     # My power button was too easy to misclick.

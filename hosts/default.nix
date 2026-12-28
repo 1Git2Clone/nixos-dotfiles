@@ -35,7 +35,7 @@ in
     home = desktop ++ [ "peripherals" ];
   };
 
-  # Ryzen 5 3600X, RX 5600 XT. On CachyOS today; kept for a reinstall.
+  # Ryzen 5 3600X, RX 5600 XT.
   hutao-desktop = {
     system = [
       "base"
