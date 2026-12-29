@@ -20,6 +20,11 @@
   boot.kernelParams = [ "quiet" ];
   boot.consoleLogLevel = 3;  boot.kernelModules = [ "amdgpu" ];
 
+  # Pin the RX 5600 XT to its highest DPM clocks instead of letting it ramp.
+  services.udev.extraRules = ''
+    KERNEL=="card[0-9]", SUBSYSTEM=="drm", DRIVERS=="amdgpu", ATTR{device/power_dpm_force_performance_level}="high"
+  '';
+
   boot.supportedFilesystems.ntfs = true;
 
   # The syncthing folder lives on the Windows disk on this machine.
