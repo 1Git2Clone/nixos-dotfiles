@@ -1,19 +1,19 @@
 { claude-code }:
 claude-code.override {
   manifest = {
-    version = "2.1.328";
+    version = "2.1.358";
     platforms = {
       linux-x64 = {
         binary = "claude.zst";
-        checksum = "10f24c9cfcbf3c586e6d281815dce9b561eb8acc6b8c0f26b8f0af5e56fa7605";
+        checksum = "b6c7bb2d1f4e027908d26d995486368c4e28b394a9f2534d3dadfbc1660b3612";
       };
       linux-arm64 = {
         binary = "claude.zst";
-        checksum = "c92f528d76713f97e5c7f443fc2459670a833182cb4314575ec939dadb4c77b5";
+        checksum = "06b31a022bdd171be6f45e47456ef284a6f0219c697a7ca806373a8c97e5d3fa";
       };
       darwin-arm64 = {
         binary = "claude.zst";
-        checksum = "5c1e357bada5a66373e0705cb0e1213d3e49d086de0dcc11892e3063bc9da5dc";
+        checksum = "10d701d71c8f1905ae74e59ce61f726a2a2e728f4759c0d3d8e700e15ea6d817";
       };
     };
   };
