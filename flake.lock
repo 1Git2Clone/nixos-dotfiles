@@ -280,11 +280,11 @@
         "dotfiles-term": "dotfiles-term"
       },
       "locked": {
-        "lastModified": 1798818702,
-        "narHash": "sha256-HG3urEm7h27WYgQkY0IV89e9VNOC5FXfg+JfJ3eINTA=",
+        "lastModified": 1798818803,
+        "narHash": "sha256-KE/H9MKAQo7POrvOW+i1CyQKx+xbxX2RsDKGIDehUIM=",
         "ref": "main",
-        "rev": "c62a6d939d39faa901e9772bf362ec52fe3a56a5",
-        "revCount": 75,
+        "rev": "1c9c7a00e56cdeb1acc01150ac99a8f262922d49",
+        "revCount": 76,
         "type": "git",
         "url": "https://git.hu-tao.dev/hutao/dotfiles-desktop"
       },
@@ -307,11 +307,11 @@
         "sops-nix": "sops-nix"
       },
       "locked": {
-        "lastModified": 1798818701,
-        "narHash": "sha256-T6kn/f7ekf4WFea0mSr3xoKRvGNLqFL/0ITeEFmHWFU=",
+        "lastModified": 1798818801,
+        "narHash": "sha256-lC91wL4xtwOXG4783GXNlbOyryiaq+pd92RVABU9Y/U=",
         "ref": "main",
-        "rev": "2f05ace77d1ab7159e03c06a0e89e62c339f0475",
-        "revCount": 59,
+        "rev": "2189ec888726a6318d523e24ed36cfdab6ffa427",
+        "revCount": 60,
         "type": "git",
         "url": "https://git.hu-tao.dev/hutao/dotfiles-term"
       },
